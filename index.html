@@ -1507,13 +1507,13 @@ function commOn(d){
   if(+today-+d<=4*864e5)return true;
   return (d.getDate()*5+d.getMonth()*3)%7<4;
 }
-function weekHtml(kind,pairs,anchor){
+function weekHtml(kind,pairs,anchor,tap){
   var A=anchor||today,cs=commState(),start=addDays(A,-A.getDay()),L='SMTWTFS',a='',b='',c='';
   for(var i=0;i<7;i++){
     var d=addDays(start,i),past=d<A,isT=+d===+A,fut=d>today;
     var self=!fut&&!!getLog(dkey(d)),comm=commOn(d);if(kind==='comm')self=false;if(kind==='self')comm=false;
     a+='<span class="dl">'+L[i]+'</span>';
-    b+='<span class="dn'+(isT?' today':past?' past':'')+'"><b>'+d.getDate()+'</b></span>';
+    b+='<span class="dn'+(isT?' today':past?' past':'')+'"'+(tap&&self&&!isT?' data-rd="'+dkey(d)+'" role="button" tabindex="0" style="cursor:pointer"':'')+'><b>'+d.getDate()+'</b></span>';
     c+='<span class="dd">'+(pairs!==false&&self&&comm?'<svg viewBox="0 0 404 167" role="img" aria-label="Daily and community both done"><use href="#cc-pair"/></svg>':(self?'<i class="s"></i>':'')+(comm?'<i class="c"></i>':''))+'</span>';
   }
   return a+b+c;
@@ -2122,7 +2122,7 @@ function renderScore(){
   var m=metrics(L),B=baseline(),T=trends(m,B),pair=isT&&!L.rated;
   $('#btn-reflect').hidden=!pair;$('#btn-view').hidden=false;$('#btn-view').classList.toggle('btn--solid',!pair);
   $('#rv-title').textContent=isT?dayLabel():dayLabelFor(keyDate(k));
-  el.innerHTML='<p class="rv-coach">'+mark(coachLine(L,m,B))+'</p><div class="wcard"><div class="hweek">'+weekHtml(undefined,undefined,keyDate(k))+'</div></div><div class="wcard tx2"><div class="fade">'+trHtml(L)+'</div></div>'+statsHtml(L,m,T);fadeEnd(el.querySelector('.fade'));
+  el.innerHTML='<p class="rv-coach">'+mark(coachLine(L,m,B))+'</p><div class="wcard"><div class="hweek">'+weekHtml(undefined,undefined,keyDate(k),true)+'</div></div><div class="wcard tx2"><div class="fade">'+trHtml(L)+'</div></div>'+statsHtml(L,m,T);fadeEnd(el.querySelector('.fade'));
 }
 var rvIv=null;
 function openRecording(){
@@ -2170,7 +2170,7 @@ function fadeEnd(f){if(!f)return;f.classList.toggle('end',f.scrollHeight-f.scrol
 document.addEventListener('scroll',function(e){if(e.target.classList&&e.target.classList.contains('fade'))fadeEnd(e.target)},true);
 function openTranscript(){var L=viewLog(rvKey);if(!L)return;openSheet('<div class="tr-only">'+trHtml(L)+'</div>',closer)}
 $('#rf-tx').addEventListener('click',openTranscript);
-$('#review').addEventListener('click',function(e){var b=e.target.closest('[data-m]');if(b)return openMetric(b.getAttribute('data-m'));if(e.target.closest('.tx2'))openTranscript()});
+$('#review').addEventListener('click',function(e){var rd=e.target.closest('[data-rd]');if(rd){rvKey=rd.getAttribute('data-rd');renderScore();return}var b=e.target.closest('[data-m]');if(b)return openMetric(b.getAttribute('data-m'));if(e.target.closest('.tx2'))openTranscript()});
 $('#btn-reflect').addEventListener('click',function(){go('reflect')});
 $('#btn-view').addEventListener('click',openRecording);
 /* pill sliders */
@@ -2521,7 +2521,7 @@ function openCardsHelp(){
 }
 function openLevels(){
   var s=ses();
-  openSheet('<h3>Level</h3><p>Higher levels are more personal.</p>'+
+  openSheet('<h3>Level</h3>'+
     LEVELS.map(function(l){return '<button class="opt'+(l.n===s.level?' sel':'')+'" data-lvl="'+l.n+'" type="button"><span>Level '+l.n+' · '+l.name+'<small>'+l.d+'</small></span></button>'}).join(''),
     function(sh){sh.addEventListener('click',function(e){
       var tp=e.target.closest('[data-topic]');
