@@ -1561,7 +1561,7 @@ function renderHome(){
 }
 function toDraft(){data.cur='draft';if(!data.draft)data.draft=newDraft()}
 function ses(){if(data.cur!=='draft')for(var i=0;i<data.sessions.length;i++)if(data.sessions[i].id===data.cur)return data.sessions[i];if(!data.draft)data.draft=newDraft();return data.draft}
-function deckFor(s){var m=function(t){return s.topic==='Daily'||t.cat===s.topic};var d=THREADS.filter(function(t){return t.lvl===s.level&&m(t)});return d.length?d:THREADS.filter(m)}
+function deckFor(s){var d=THREADS.filter(function(t){return t.lvl===s.level});if(!d.length)d=THREADS.slice();if(!s.seed)s.seed=Math.random().toString(36).slice(2);var k=s.seed;return d.map(function(t){var x=k+':'+t.id,h=2166136261;for(var n=0;n<x.length;n++){h^=x.charCodeAt(n);h=Math.imul(h,16777619)}return [h>>>0,t]}).sort(function(a,b){return a[0]-b[0]}).map(function(p){return p[1]})}
 function threadAt(s,off){var d=deckFor(s);return d[(((s.i+off)%d.length)+d.length)%d.length]}
 function mkCard(s,t,d){return {s:s,t:t,d:d,lvl:t.lvl,q:t.chain[d],id:t.id+':'+d}}
 function qOn(){var q=deep.queue;if(!q)return null;var s=ses();if(q.sid!==s.id||q.lvl!==s.level||q.tp!==s.topic){deep.queue=null;return null}return q}
@@ -2476,13 +2476,13 @@ function animCard(){
 }
 function renderPill(){
   var c=curCard(),s=c.s;
-  $('#sess-wrap').innerHTML='<button class="btn btn--block sess-pill" id="sess-pill" type="button" aria-label="Choose session"><span class="'+(s.draft?'dim':'')+'">'+esc(s.name)+'</span><i class="sep"></i><span>Topic: '+esc(s.topic)+'</span></button>';
+  $('#sess-wrap').innerHTML='<button class="btn btn--block sess-pill" id="sess-pill" type="button" aria-label="Choose session"><span class="'+(s.draft?'dim':'')+'">'+esc(s.name)+'</span><i class="sep"></i><span>Topic: '+esc(c.t.cat)+'</span></button>';
 }
 function syncNaming(){
   var ov=$('#name-ov');
   if(deep.naming&&ov.hidden){
     ov.hidden=false;
-    ov.innerHTML='<div class="name-pill"><input id="sess-input" type="text" autocomplete="off" aria-label="Session name"><i class="sep"></i><span class="tp">Topic: '+esc(ses().topic)+'</span></div><div id="sess-pop" style="display:contents"></div>';
+    ov.innerHTML='<div class="name-pill"><input id="sess-input" type="text" autocomplete="off" aria-label="Session name"><i class="sep"></i><span class="tp">Topic: '+esc(curCard().t.cat)+'</span></div><div id="sess-pop" style="display:contents"></div>';
     drawPop();setTimeout(function(){var i=$('#sess-input');if(i)i.focus()},0);
   }else if(!deep.naming&&!ov.hidden){ov.hidden=true;ov.innerHTML=''}
 }
@@ -2522,8 +2522,7 @@ function openCardsHelp(){
 function openLevels(){
   var s=ses();
   openSheet('<h3>Level</h3><p>Higher levels are more personal.</p>'+
-    LEVELS.map(function(l){return '<button class="opt'+(l.n===s.level?' sel':'')+'" data-lvl="'+l.n+'" type="button"><span>Level '+l.n+' · '+l.name+'<small>'+l.d+'</small></span></button>'}).join('')+
-    '<h3 class="sh-gap">Topic</h3>'+CATS.map(function(c){return '<button class="opt'+(c===s.topic?' sel':'')+'" data-topic="'+c+'" type="button"><span>'+c+'</span></button>'}).join(''),
+    LEVELS.map(function(l){return '<button class="opt'+(l.n===s.level?' sel':'')+'" data-lvl="'+l.n+'" type="button"><span>Level '+l.n+' · '+l.name+'<small>'+l.d+'</small></span></button>'}).join(''),
     function(sh){sh.addEventListener('click',function(e){
       var tp=e.target.closest('[data-topic]');
       if(tp){s.topic=tp.getAttribute('data-topic');s.i=0;deep.depth=0;leaveDive();touch(s);persist();closeSheet();renderDeep();animCard();return}
@@ -2578,7 +2577,7 @@ $('#btn-saved-open').addEventListener('click',openSaved);$('#cards-help').addEve
 $('#btn-deephide').addEventListener('click',function(){deep.hide=true;deep.autoHid=false;renderDeep()});
 $('#btn-show').addEventListener('click',function(){deep.hide=false;deep.autoHid=false;renderDeep()});
 $('#s-deep').addEventListener('click',function(e){if(deep.hide&&!e.target.closest('#dcard,#dback,button')){deep.hide=false;deep.autoHid=false;renderDeep()}});
-$('#sess-wrap').addEventListener('click',function(e){if(e.target.closest('#sess-pill')){deep.naming=true;syncNaming()}});
+$('#sess-wrap').addEventListener('click',function(e){var p=e.target.closest('#sess-pill');if(!p)return;var sp=p.querySelector('.sep');if(sp&&e.clientX>=sp.getBoundingClientRect().left){openLevels();return}deep.naming=true;syncNaming()});
 $('#name-ov').addEventListener('click',function(e){
   if(e.target===this){deep.naming=false;syncNaming();return}
   var b=e.target.closest('[data-sp]');if(!b)return;
