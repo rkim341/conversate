@@ -1241,8 +1241,8 @@ var TODAY=dkey(today),rvKey=TODAY;
 var fmtT=function(s){return Math.floor(s/60)+':'+pad(Math.floor(s%60))};
 var fmtCs=function(s){return Math.floor(s/60)+':'+pad(Math.floor(s%60))+':'+pad(Math.floor((s*100)%100))};
 var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
-var fmtQ=function(q){return q.replace(/\*(.+?)\*/g,'<em>$1</em>')};
-var plainQ=function(q){return q.replace(/\*/g,'')};
+var fmtQ=function(q){return q.replace(/\*(.+?)\*/g,'<em>$1</em>').replace(/\n/g,'<br>')};
+var plainQ=function(q){return q.replace(/\*/g,'').replace(/\n/g,' ')};
 
 /* ---------- icons ---------- */
 var P='fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"';
@@ -1317,7 +1317,7 @@ T(F,1,'Comfort',1,'What did you do on your last really *tired night*?','When did
 T(G,1,'Free days',2,'On your last day with *no plans*, what did you do first?','How did the rest of the day go?','Was that what you wanted?','What would your ideal free morning look like?');
 T(S,1,'Good questions',4,'What’s the best *question* someone has ever asked you?','Who asked it, and when?','What made it a good question?','Ask someone here a question you’d love to be asked.');
 T(S,1,'Clicking fast',6,'Who’s someone you *clicked* with right away? How did you start talking?','Who spoke first, and what did they say?','What made it easy to keep going?','What would you say first if we just met?');
-T(M,1,'Mind meld',3,'On 3, you both say any word. Then each say a word that connects the last two. Keep going until you say the *same word*.','How did you each pick your next word?','Play again, starting with a word about your week.','Who in your life would you match with fastest?');
+T(M,1,'Mind meld',3,'On 3, both say any word.\nThen on 3, say another word that connects the last two.\nKeep going until you say the *same word*.','How did you each pick your next word?','Play again, starting with a word about your week.','Who in your life would you match with fastest?');
 T(M,1,'Two truths and a lie',5,'Say two true things and one *lie* about your last week. Others guess the lie.','Tell the full story behind one truth.','How did you pick your lie?','Guess one true thing about the person next to you.');
 T(M,1,'Guess my order',7,'Guess what the person next to you orders at a *coffee shop*.','How close were they? What gave it away?','What does your usual order say about you?','When did it become your usual?');
 T(M,1,'This or that',2,'*Morning* person or *night* person? Pick one and say why.','Text or call?','Plan everything or go with the flow?','Big group or one-on-one?');
