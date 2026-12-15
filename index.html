@@ -1298,47 +1298,52 @@ var AV=[
  'linear-gradient(180deg,#8b7a9a 0%,#c3a1ae 55%,#e8c1b3 100%)',
  'linear-gradient(180deg,#98a5ad 0%,#c4ccd1 55%,#e4e7e9 100%)'
 ];
-var CATS=['Daily','Fun facts','Connection','Skills'];
+var CATS=['Daily','Fun facts','Connection','Skills','Games'];
 var DEPTH=['','Diving Deeper','Deeper','Deepest'];
 /* A thread is one topic: an opening question, then three steps deeper into the same topic. Level picks which threads you get. */
 var THREADS=[];
 function T(cat,lvl,name,p,a,b,c,d){THREADS.push({id:THREADS.length,cat:cat,lvl:lvl,name:name,p:p,chain:[a,b,c,d]})}
-var G='Connection',F='Fun facts';
-T(G,1,'Ideal days',0,'What would constitute a *“perfect”* day for you?','If you had to get rid of one part of the day, what’d you choose?','What does that choice say about what you value most?','How could you fit more of that into an ordinary week?');
-T(F,1,'Fun facts about you',6,'What is a *fun fact* about you that rarely comes up?','Where did that come from, or how did you find out?','Who in your life knows it, and who would be surprised?','What would you want to add to that list this year?');
-T(G,1,'Common ground',1,'Name *three things* you and someone you know appear to have in common.','If one is a habit, how did you develop it?','What made it stick when other habits didn’t?','What would you want to build next, together or alone?');
-T(F,1,'Small joys',3,'What small thing made you *smile* this week?','Why do you think that one stuck with you?','What does it say about what you could use more of?','How could you give that to someone else this week?');
-T(G,1,'Habits',2,'What is one small *habit* you are proud of?','How did you build it?','What almost made you quit?','What habit would you like to build next?');
-T(F,1,'Hidden skills',5,'If you could learn any *skill* overnight, what would it be?','What draws you to that one?','What has stopped you from starting it the slow way?','What is the smallest first step you could take?');
-T(G,2,'Where you grew up',4,'What is your favorite thing about the place you *grew up*?','Which childhood memory still feels the most vivid?','How did your family shape the way you talk to people?','What do you carry from there that you would pass on?');
-T(F,2,'Quirks',7,'What is a *quirk* of yours that your friends tease you about?','When did you first notice it?','Have you ever tried to hide it, and what happened?','What would it mean to let it show more?');
-T(G,2,'Friendship',1,'What makes someone *easy* to talk to, in your experience?','Who is the easiest person in your life to talk to?','What do they do that other people don’t?','How could you be that for someone else?');
-T(F,2,'Proud moments',4,'What is something you did recently that you are *proud* of?','Who knows about it?','Why was it hard to share, if it was?','What would you want to be proud of next year?');
-T(G,2,'Being heard',7,'When did you last feel truly *heard*?','What did the other person do that made the difference?','What do you need from a friend when things are hard?','How do you let people know that?');
-T(F,2,'Rituals',2,'What is a small *ritual* that makes your day feel like yours?','How did it begin?','What would feel off if you lost it?','What ritual would you like to share with someone?');
-T(G,3,'Masks',5,'In what situations do you feel you have to wear a *mask*?','What are you protecting when you do?','Who sees you without it?','What would it take to let one more person in?');
-T(F,3,'Turning points',0,'What is a *turning point* you could point to on a map of your life?','What did you believe before it?','What did it cost you, and what did it give you?','What would you tell someone standing at a similar edge?');
-T(G,3,'Long-held dreams',3,'What is a *dream* you have carried for years without saying it out loud?','What keeps it quiet?','What would change if one person knew?','What would you do about it this month if you were brave?');
-T(F,3,'Unsaid thanks',6,'Who deserves a *thank you* you have never given?','What did they do that stayed with you?','What has kept you from saying it?','How would you say it, in your own words?');
-T(G,3,'Hidden fears',1,'What is a *fear* you rarely admit to?','When did it first show up?','How does it change the choices you make?','What would you do if it had less power over you?');
-T(F,3,'Meaning',2,'What makes a day feel *meaningful* to you?','When did you last feel that?','What gets in the way most often?','What is one thing you could protect time for this week?');
-T(F,1,'Food',3,'What is the *best thing* you have eaten lately?','What made it so good?','Who would you most want to share it with?','What could you cook for someone to show them who you are?');
-T(F,1,'Deep dives',5,'What are you *into* right now that you could talk about for an hour?','How did you get started?','What is the part most people miss?','How would you explain it to someone who has never tried it?');
-T(F,1,'Recommendations',6,'What is something you *recommend* to everyone?','Why do you keep bringing it up?','Who did you first recommend it to?','What would you recommend to someone having a rough week?');
-T(F,1,'Comfort',7,'What is your go-to *comfort* show, song or meal?','When did it first become your comfort?','What does it give you that other things do not?','Who would you share it with on a hard day?');
-T(G,1,'Free days',2,'What did you do the last time you had a day with *nothing planned*?','Was that what you wanted, or just what happened?','What would your ideal unplanned day look like?','How could you get one this month?');
-T(G,2,'Saying yes',0,'Tell me about a time you were glad you said *yes*.','What almost made you say no?','What did it change?','What would you say yes to this month?');
-T(F,2,'Self-taught',1,'What is something you *taught yourself*?','What got you started?','What was the hardest part to get through?','Who could you teach it to?');
-T(G,2,'Your place',4,'What is a *place* that feels like yours?','What do you do when you are there?','Who have you brought there, or who would you?','What would you want a friend to understand about why it matters?');
-T(G,2,'Compliments',3,'What is a *compliment* you still remember?','Who said it, and when?','Why do you think it stuck?','What compliment could you give someone this week?');
-T(F,2,'Laughter',6,'When did you last *laugh* until it hurt?','Who were you with?','What do you think made it so funny?','Who makes you laugh the most, and how could you tell them?');
-T(G,3,'Being asked',5,'What do you wish people *asked you* more?','Why do you think they do not?','What would you say if they did?','Who could you tell this week?');
-T(G,3,'Still figuring out',7,'What is something you are *still figuring out*?','What have you tried so far?','Who could you ask for another view?','What would feel like progress?');
-T(G,3,'How others see you',2,'What would you want the people closest to you to *say about you*?','Which part do you think they already know?','Which part do they not see yet?','What is one way you could show them?');
-T(F,3,'Quiet gratitude',4,'What are you *grateful* for but have not said out loud?','What has kept it quiet?','Who else is part of it?','What would saying it look like?');
-T('Skills',1,'Follow-ups',0,'Say one sentence about your *week*, then write two follow-up questions someone could ask.','Which of those would you most want to be asked?','What made you pick that one?','Try asking one of your own follow-ups out loud.');
-T('Skills',1,'Starting out',1,'You meet someone at an event. What is one *question* you could open with?','What if they only give a one-word answer?','What could you notice around you to comment on?','How would you end the chat kindly?');
-T('Skills',2,'New in town',3,'Someone says they just *moved here*. What would you ask next?','What would you share about yourself to keep it even?','How could you offer help without being pushy?','What would make them feel welcome?');
+var G='Connection',F='Fun facts',S='Skills',M='Games';
+T(G,1,'Ideal days',0,'What would a *“perfect”* day in your life be for you?','When did you last have a day close to that?','What made it feel different from a normal day?','How could you get a bit of that this week?');
+T(F,1,'Fun facts about you',6,'What’s an old *hobby or job* no one would guess you had?','Tell us one moment from it.','What from it do you still use today?','Who would be most surprised to hear this?');
+T(G,1,'Common ground',1,'What’s one thing you think you and I have *in common*?','What made you guess that?','How did it become part of your life?','What could you two do together because of it?');
+T(F,1,'Small joys',3,'What was the last *photo* you took that made you smile?','Did you send it to anyone? Who?','What were you doing right before?','What could you send someone today?');
+T(G,1,'Habits',2,'What do you do now that you didn’t *a year ago*?','What made you start?','What kept you going on a bad day?','What’s the next small thing you’d add?');
+T(F,1,'Hidden skills',5,'Who did you last watch and think, “I wish I could *do that*”?','What were they doing?','Have you ever tried it?','What would your first 10 minutes of learning look like?');
+T(F,1,'Food',4,'What’s one of the *best meals* you’ve had recently?','Where were you, and who were you with?','What food takes you back to a person or place?','What would you cook to show someone who you are?');
+T(F,1,'Deep dives',7,'What did you last *look up* just out of curiosity?','What got you curious?','What surprised you most?','Explain it to us in three sentences.');
+T(F,1,'Saved for special',0,'What’s one outfit, song or food you save for a *special occasion*?','When did you last bring it out?','What makes it feel special?','What occasion are you saving it for next?');
+T(F,1,'Comfort',1,'What did you do on your last really *tired night*?','When did that become your go-to?','Do you share it with anyone?','What helps you recharge that people wouldn’t guess?');
+T(G,1,'Free days',2,'On your last day with *no plans*, what did you do first?','How did the rest of the day go?','Was that what you wanted?','What would your ideal free morning look like?');
+T(S,1,'Good questions',4,'What’s the best *question* someone has ever asked you?','Who asked it, and when?','What made it a good question?','Ask someone here a question you’d love to be asked.');
+T(S,1,'Clicking fast',6,'Who’s someone you *clicked* with right away? How did you start talking?','Who spoke first, and what did they say?','What made it easy to keep going?','What would you say first if we just met?');
+T(M,1,'Mind meld',3,'On 3, you both say any word. Then each say a word that connects the last two. Keep going until you say the *same word*.','How did you each pick your next word?','Play again, starting with a word about your week.','Who in your life would you match with fastest?');
+T(M,1,'Two truths and a lie',5,'Say two true things and one *lie* about your last week. Others guess the lie.','Tell the full story behind one truth.','How did you pick your lie?','Guess one true thing about the person next to you.');
+T(M,1,'Guess my order',7,'Guess what the person next to you orders at a *coffee shop*.','How close were they? What gave it away?','What does your usual order say about you?','When did it become your usual?');
+T(M,1,'This or that',2,'*Morning* person or *night* person? Pick one and say why.','Text or call?','Plan everything or go with the flow?','Big group or one-on-one?');
+T(G,2,'Where you grew up',4,'What’s one *sound or smell* from where you grew up?','What were you doing when you noticed it?','Who else is in that memory?','What from there do you still carry?');
+T(F,2,'In one word',7,'What *word* do your closest friends or family use most to describe you?','When did someone last say it?','Do you agree with it?','What word would you pick for yourself?');
+T(G,2,'Friendship',1,'When did you last *lose track of time* talking to someone?','What made them easy to talk to?','How did it end?','How could you be that listener for someone?');
+T(F,2,'Proud moments',0,'What did you finish recently that *past-you* wouldn’t believe?','What was the hardest part?','Who did you tell first?','What do you want future-you to be proud of?');
+T(G,2,'Being heard',3,'When did you last feel someone *really got you*?','What did they say back?','How did you feel after?','What could you try with someone else?');
+T(F,2,'Rituals',2,'Walk us through the *first 10 minutes* of your day today.','Which part would feel off if you skipped it?','How is it different from a few years ago?','What ritual would you share with someone?');
+T(G,2,'Saying yes',5,'What plan did you *almost skip* but were glad you went to?','What almost kept you home?','When did you know you were glad you came?','What could you say yes to next?');
+T(F,2,'Self-taught',6,'What did you *teach yourself*? When did it click?','Why did you want to learn it?','What was the most frustrating part?','Teach us one tip in 30 seconds.');
+T(G,2,'Your place',4,'Where were you the last time you felt fully *relaxed*?','Describe what you could see.','Who would you bring there?','What does it give you that other places don’t?');
+T(G,2,'Compliments',1,'What’s a *compliment* you still think about?','What was happening when you got it?','Did you believe it then?','Give someone here a real compliment.');
+T(F,2,'Laughter',7,'When did you last *laugh* until you couldn’t stop?','Who were you with?','Try to retell it.','Who makes you laugh most? Have you told them?');
+T(S,2,'Being new',2,'Think of a time you were *the new one*. Who made you feel welcome?','What did they say or do?','Why did it feel genuine?','How could you do that for someone new?');
+T(G,3,'Masks',5,'When did you last say *“I’m fine”* and not mean it?','What was really going on?','Who would you have told the truth to?','What would have made it easier to say?');
+T(F,3,'Turning points',0,'What one day split your life into *before and after*?','What did you believe before it?','What did it cost you, and what did it give you?','What would you tell someone in that spot?');
+T(G,3,'Long-held dreams',3,'What have you *saved or bookmarked* for years but never started?','When did you first save it?','What stopped you each time?','What’s one small step you could take this month?');
+T(F,3,'Unsaid thanks',6,'Who *helped you* once and might not remember it?','What did they do?','How did it change what came next?','If you texted them tonight, what would you say?');
+T(G,3,'Hidden fears',1,'What did you last skip because you were *nervous*?','What were you afraid would happen?','When did that fear first show up?','What would you do if it had less power over you?');
+T(F,3,'Meaning',2,'When did you last stop and *appreciate* your life?','Where were you, and who was there?','What made you notice it?','How could you have more moments like that?');
+T(G,3,'Being asked',4,'What part of your week do you wish someone *asked about*?','What would you have said?','Why do you think no one asked?','Ask the person next to you about their week.');
+T(G,3,'Still figuring out',7,'What decision do you keep *going back and forth* on?','What happened the last time you changed your mind?','Who have you talked to about it?','Ask the group for one piece of advice.');
+T(G,3,'Misread',6,'What’s something about you that people often *get wrong*?','When did someone last get it wrong?','What’s the truth behind it?','Who in your life gets it right?');
+T(F,3,'Quiet gratitude',3,'Who are you *thankful* for lately, and why?','What’s a moment with them that stands out?','Have you ever told them?','How could you show it this week?');
+T(F,3,'Embarrassing moments',5,'What *embarrassing moment* can you laugh about now?','How did you react in the moment?','When did it start to feel funny?','What would you tell past-you right after?');
 var LEVELS=[
  {n:1,name:'Warm-up',d:'Light and easy.'},
  {n:2,name:'Getting closer',d:'More personal.'},
@@ -1359,9 +1364,9 @@ function seedSessions(){
   ];
 }
 function newDraft(){return {id:'draft',name:'New Session',topic:'Daily',level:1,i:0,cards:0,levels:[1],last:TODAY,draft:true}}
-function blank(){return {cardVer:'2',logs:{},saved:[],goal:60,cur:'draft',draft:newDraft(),sessions:seedSessions(),comm:null,kw:null,spent:''}}
+function blank(){return {cardVer:'3',logs:{},saved:[],goal:60,cur:'draft',draft:newDraft(),sessions:seedSessions(),comm:null,kw:null,spent:''}}
 function loadData(){
-  try{var r=localStorage.getItem(KEY);if(r){var d=JSON.parse(r);if(d&&d.logs&&d.sessions&&d.sessions.length)return Object.assign(blank(),d)}}catch(e){}
+  try{var r=localStorage.getItem(KEY);if(r){var d=JSON.parse(r);if(d&&d.logs&&d.sessions&&d.sessions.length){if(d.cardVer!=='3'){d.saved=[];d.cardVer='3'}return Object.assign(blank(),d)}}}catch(e){}
   try{var o=localStorage.getItem(KEY1);if(o){var p=JSON.parse(o),b=blank();if(p&&p.logs){b.logs=p.logs;b.goal=p.goal||60}return b}}catch(e){}
   return blank();
 }
@@ -1556,7 +1561,7 @@ function renderHome(){
 }
 function toDraft(){data.cur='draft';if(!data.draft)data.draft=newDraft()}
 function ses(){if(data.cur!=='draft')for(var i=0;i<data.sessions.length;i++)if(data.sessions[i].id===data.cur)return data.sessions[i];if(!data.draft)data.draft=newDraft();return data.draft}
-function deckFor(s){return THREADS.filter(function(t){return t.lvl===s.level&&(s.topic==='Daily'||t.cat===s.topic)})}
+function deckFor(s){var m=function(t){return s.topic==='Daily'||t.cat===s.topic};var d=THREADS.filter(function(t){return t.lvl===s.level&&m(t)});return d.length?d:THREADS.filter(m)}
 function threadAt(s,off){var d=deckFor(s);return d[(((s.i+off)%d.length)+d.length)%d.length]}
 function mkCard(s,t,d){return {s:s,t:t,d:d,lvl:t.lvl,q:t.chain[d],id:t.id+':'+d}}
 function qOn(){var q=deep.queue;if(!q)return null;var s=ses();if(q.sid!==s.id||q.lvl!==s.level||q.tp!==s.topic){deep.queue=null;return null}return q}
