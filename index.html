@@ -901,6 +901,7 @@ body.nopanel .pchev-open{display:grid}
 .tx2{font-size:16px;line-height:1.5;color:var(--ink);padding:var(--s3) var(--s4);margin:0 0 var(--s4);max-height:none;overflow:hidden}
 .tx2,.rf-tx{cursor:pointer}
 .sheet .tr-only{font-size:var(--t-body);line-height:1.62;color:var(--ink)}
+.sheet>.tr-only:last-child{margin-bottom:8px}
 .fade{--ft:0px;--fb:56px;scrollbar-width:none;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 var(--ft),#000 calc(100% - var(--fb)),transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 var(--ft),#000 calc(100% - var(--fb)),transparent 100%)}
 .fade::-webkit-scrollbar{display:none}
 .fade.st{--ft:28px}.fade.end{--fb:0px}
@@ -2274,17 +2275,25 @@ function spark(v){
 function insCard(key,cls,title,big,unit,tag,sp){
   return '<div class="dc ins wide t2 '+cls+'" data-ins="'+key+'" role="button" tabindex="0"><div class="ir"><span class="dc-t">'+title+'</span>'+tag+'</div><div class="ir"><span class="dc-n"><b>'+big+'</b>'+unit+'</span>'+(sp||'')+'</div></div>';
 }
+function insMeta(key,monthly){
+  var fmt=key==='refl'?moodLab:key==='rep'||key==='fl'?function(v){return Math.round(v*10)/10}:function(v){return Math.round(v)};
+  var unit={fl:'avg per session',cl:'/100 avg',refl:'avg mood',pace:'words/ min avg',rep:monthly?'replies per month':'replies per day'}[key];
+  var ser=monthly?insMonths(key,6):insSeries(key,30),cut=monthly?new Date(today.getFullYear(),today.getMonth()-5,1):addDays(today,-29);
+  var prev=(monthly?insMonths(key,12):insSeries(key,60)).filter(function(x){return x.dt<cut});
+  var vv=function(x){return x.v};
+  return {fmt:fmt,unit:unit,ser:ser,av:avg(ser.map(vv)),pav:avg(prev.map(vv))};
+}
 function insightsHtml(r,fl){
-  var P=perStats(r.start,r.days),pr=prevRange(r),Q=perStats(pr.start,pr.days);
-  var af=avg(P.fl),ac=avg(P.cl),ap=avg(P.pace),ar=avg(P.refl),pf=avg(Q.fl);
+  var mo=calMode==='month',M={};['fl','cl','refl','pace','rep'].forEach(function(k){M[k]=insMeta(k,mo)});
+  var big=function(k){return M[k].av==null?'–':M[k].fmt(M[k].av)},sp=function(k){return spark(M[k].ser.map(function(x){return x.v}))};
   return '<h3 class="cal-h" style="grid-column:1/-1;margin:var(--s3) var(--s1) 0">Insights</h3>'+
     '<h4 class="cal-sub">Practice</h4>'+
-    insCard('fl','self','Filler Words',af==null?'–':Math.round(af),'avg per session',trendTag(af,pf,'',true,true),spark(P.fl))+
-    insCard('cl','self','Clarity',ac==null?'–':Math.round(ac),'/100 avg',trendTag(ac,avg(Q.cl),'',false,true),spark(P.cl))+
-    insCard('refl','self','Reflection',ar==null?'–':moodLab(ar),'avg mood',moodTag(ar,avg(Q.refl)),spark(P.refl))+
-    insCard('pace','self','Pace',ap==null?'–':Math.round(ap),'words/ min',trendTag(ap,avg(Q.pace),' wpm'),spark(P.pace))+
+    insCard('fl','self','Filler Words',big('fl'),M.fl.unit,trendTag(M.fl.av,M.fl.pav,'',true,true),sp('fl'))+
+    insCard('cl','self','Clarity',big('cl'),M.cl.unit,trendTag(M.cl.av,M.cl.pav,'',false,true),sp('cl'))+
+    insCard('refl','self','Reflection',big('refl'),M.refl.unit,moodTag(M.refl.av,M.refl.pav),sp('refl'))+
+    insCard('pace','self','Pace',big('pace'),M.pace.unit,trendTag(M.pace.av,M.pace.pav,' wpm'),sp('pace'))+
     '<h4 class="cal-sub">Community</h4>'+
-    (calMode==='month'?insCard('rep','comm','Replies',P.cd?P.rt:'–','replies',trendTag(P.cd?P.rt:null,Q.cd?Q.rt:null,''),spark(P.reps)):insCard('rep','comm','Replies',P.cd?(Math.round(P.rt/P.cd*10)/10):'–','avg per day',trendTag(P.cd?P.rt/P.cd:null,Q.cd?Q.rt/Q.cd:null,'',false,false,true),spark(P.reps)));
+    insCard('rep','comm','Replies',big('rep'),M.rep.unit,mo?trendTag(M.rep.av,M.rep.pav,''):trendTag(M.rep.av,M.rep.pav,'',false,false,true),sp('rep'));
 }
 /* ---- deeper dive ---- */
 function insVal(key,k,g,dt){
@@ -2302,10 +2311,10 @@ function insSeries(key,days){
   return out;
 }
 /* monthly view: one point per month (average, or the total for replies) over the last 6 months */
-function insMonths(key){
-  var raw=insSeries(key,190),by={},ord=[];
+function insMonths(key,n){
+  n=n||6;var raw=insSeries(key,n*31+10),by={},ord=[];
   raw.forEach(function(x){var id=x.dt.getFullYear()*12+x.dt.getMonth();if(!by[id]){by[id]={id:id,dt:new Date(x.dt.getFullYear(),x.dt.getMonth(),1),vs:[],ms:[]};ord.push(id)}by[id].vs.push(x.v);if(x.m)by[id].ms.push(x.m)});
-  return ord.slice(-6).map(function(id){var b=by[id],sum=b.vs.reduce(function(a,c){return a+c},0);return {dt:b.dt,k:'',v:key==='rep'?sum:sum/b.vs.length,m:null,ms:b.ms,lab:MON[b.dt.getMonth()]}});
+  return ord.slice(-n).map(function(id){var b=by[id],sum=b.vs.reduce(function(a,c){return a+c},0);return {dt:b.dt,k:'',v:key==='rep'?sum:sum/b.vs.length,m:null,ms:b.ms,lab:MON[b.dt.getMonth()]}});
 }
 function dShort(dt){return MON[dt.getMonth()]+' '+dt.getDate()}
 function insChart(ser,fmt,color,monthly,minSpan,fixed){
@@ -2343,9 +2352,8 @@ function insScrub(sh){
 }
 function openInsight(key){
   var N={fl:'Filler Words',cl:'Clarity',refl:'Reflection',pace:'Pace',rep:'Replies'},title=N[key],monthly=calMode==='month';
-  var ser=monthly?insMonths(key):insSeries(key,30),vs=ser.map(function(x){return x.v}),av=avg(vs),inv=key==='fl',color=key==='rep'?'var(--dot-comm)':'var(--dot-self)';
-  var fmt=key==='refl'?moodLab:key==='rep'||key==='fl'?function(v){return Math.round(v*10)/10}:function(v){return Math.round(v)};
-  var unit={fl:'avg per session',cl:'/100 avg',refl:'avg mood',pace:'words/ min avg',rep:monthly?'replies per month':'replies per day'}[key];
+  var MT=insMeta(key,monthly),ser=MT.ser,vs=ser.map(function(x){return x.v}),av=MT.av,inv=key==='fl',color=key==='rep'?'var(--dot-comm)':'var(--dot-self)';
+  var fmt=MT.fmt,unit=MT.unit;
   var bst=null,low=null;ser.forEach(function(x){if(!bst||(inv?x.v<bst.v:x.v>bst.v))bst=x;if(!low||(inv?x.v>low.v:x.v<low.v))low=x});
   var lab=function(x){return x?(monthly?x.lab:dShort(x.dt)):''},last=ser[ser.length-1];
   var tiles='<div class="ins-st"><div><small>'+(inv?'Fewest':monthly?'Best month':'Best day')+'</small><b>'+(bst?fmt(bst.v):'–')+'</b><em>'+lab(bst)+'</em></div><div><small>'+(inv?'Most':'Lowest')+'</small><b>'+(low?fmt(low.v):'–')+'</b><em>'+lab(low)+'</em></div><div><small>Latest</small><b>'+(last?fmt(last.v):'–')+'</b><em>'+lab(last)+'</em></div></div>';
@@ -2355,31 +2363,21 @@ function openInsight(key){
     var all=monthly?[].concat.apply([],ser.map(function(x){return x.ms})):ser.map(function(x){return x.m}).filter(Boolean);
     var sums={f:[],p:[],r:[]};all.forEach(function(m){['f','p','r'].forEach(function(q){if(m.parts[q]!=null)sums[q].push(m.parts[q])})});
     var nm={f:'filler words',p:'long pauses',r:'reading ease'},wk=null;Object.keys(sums).forEach(function(q){var a=avg(sums[q]);if(a!=null&&(!wk||a<wk.a))wk={q:q,a:a}});
-    tips.push('Average clarity over '+span+': '+Math.round(av)+' ('+clarityLabel(av/100)+').');
     if(wk)tips.push('Weakest part: '+nm[wk.q]+' ('+clarityLabel(wk.a)+').');
-    tips.push('Best '+per+': '+lab(bst)+' at '+Math.round(bst.v)+'.');
   }else if(key==='refl'){
-    tips.push('Your average mood after a take: '+moodLab(av)+'.');
-    tips.push('Highest: '+fmt(bst.v)+' ('+lab(bst)+'). Lowest: '+fmt(low.v)+' ('+lab(low)+').');
-    tips.push('Rate every take so this stays accurate.');
   }else if(key==='pace'){
     var ok=ser.filter(function(x){return x.v>=130&&x.v<=160}).length;
-    tips.push('Average pace: '+Math.round(av)+' words per minute.');
     tips.push(Math.round(ok/ser.length*100)+'% of the '+(monthly?'months':'takes')+' landed between 130 and 160.');
     tips.push(av<120?'A bit slow. Try fewer long gaps.':av>165?'A bit fast. Pause after key points.':'Good pace.');
   }else if(key==='fl'){
     var tot={};insSeries('fl',monthly?190:30).forEach(function(x){var f=viewLog(x.k).fl||{};Object.keys(f).forEach(function(w){tot[w]=(tot[w]||0)+f[w]})});
     var tw=Object.keys(tot).sort(function(a,b){return tot[b]-tot[a]})[0];
-    tips.push('You average '+(Math.round(av*10)/10)+' filler words per take.');
     if(tw)tips.push('Most common: “'+esc(tw)+'” ('+tot[tw]+' times).');
-    tips.push('Try a short pause instead.');
   }else if(key==='rep'){
     var tot2=vs.reduce(function(a,b){return a+b},0);
     tips.push('You sent '+tot2+' replies in the last '+span+'.');
-    tips.push(monthly?'Best month: '+lab(bst)+' with '+bst.v+'.':'You hit 2+ replies on '+vs.filter(function(v){return v>=2}).length+' of '+ser.length+' days.');
-    tips.push('Reply to someone new each day.');
   }
-  openSheet('<h3>'+title+'</h3><div class="bigval">'+(av==null?'–':fmt(av))+'<span class="u"> '+unit+'</span></div>'+(ser.length?insChart(ser,fmt,color,monthly,{cl:10,refl:10,pace:20,fl:2,rep:4}[key],key==='refl'?[0,4]:null):'')+tiles+'<ul class="ins-tips">'+tips.map(function(t){return '<li>'+t+'</li>'}).join('')+'</ul><p class="how">'+INS_HOW[key]+'</p><div class="row"><button class="btn btn--solid btn--lg" data-close type="button">Close</button></div>',function(sh){closer(sh);insScrub(sh)});
+  openSheet('<h3>'+title+'</h3><div class="bigval">'+(av==null?'–':fmt(av))+'<span class="u"> '+unit+'</span></div>'+(ser.length?insChart(ser,fmt,color,monthly,{cl:10,refl:10,pace:20,fl:2,rep:4}[key],key==='refl'?[0,4]:null):'')+tiles+(tips.length?'<ul class="ins-tips">'+tips.map(function(t){return '<li>'+t+'</li>'}).join('')+'</ul>':'')+'<p class="how">'+INS_HOW[key]+'</p><div class="row"><button class="btn btn--solid btn--lg" data-close type="button">Close</button></div>',function(sh){closer(sh);insScrub(sh)});
 }
 $('#cal-data').addEventListener('click',function(e){var c=e.target.closest('[data-ins]');if(c)openInsight(c.getAttribute('data-ins'))});
 $('#cal-data').addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){var c=e.target.closest('[data-ins]');if(c){e.preventDefault();openInsight(c.getAttribute('data-ins'))}}});
