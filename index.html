@@ -24,7 +24,7 @@ var L={state:[],final:[],partial:[]};
 function emit(t,a){L[t].forEach(function(f){try{f(a)}catch(e){}})}
 var rec=null,want=false,act=false,announced=false,pend=null,endCb=[];
 function spawn(){
-  var r=new SR();rec=r;r.continuous=true;r.interimResults=true;r.lang=(navigator.language||'en-US');
+  var r=new SR(),held='';rec=r;r.continuous=true;r.interimResults=true;r.lang=(navigator.language||'en-US');
   r.onstart=function(){act=true;if(!announced){announced=true;emit('state',{state:'listening'})}if(pend){pend.res();pend=null}};
   r.onresult=function(e){
     var interim='';
@@ -32,7 +32,8 @@ function spawn(){
       var t=e.results[i][0].transcript;
       if(e.results[i].isFinal)emit('final',{text:' '+t.trim()});else interim+=t;
     }
-    if(interim)emit('partial',{text:interim.trim()});
+    held=interim.trim();
+    if(interim)emit('partial',{text:held});
   };
   r.onerror=function(e){
     var c=e.error;
@@ -44,6 +45,7 @@ function spawn(){
   };
   r.onend=function(){
     act=false;
+    if(held){emit('final',{text:' '+held});held=''}
     if(want&&rec===r){setTimeout(function(){if(want){try{spawn();rec.start()}catch(e){want=false;finish()}}},120);return}
     finish();
   };
@@ -1945,6 +1947,38 @@ $('#live-back').addEventListener('click',function(){
     });
   });
 });
+/* Keep the live transcript word for word; copy over only the ums the on-device model heard, placed by the words around them. */
+function mergeFillers(liveText,modelText){
+  var split=function(t){return String(t||'').trim().split(/\s+/).filter(Boolean)};
+  var norm=function(w){return w.toLowerCase().replace(/[^a-z0-9']/g,'')};
+  var L=split(liveText),M=split(modelText);
+  if(!L.length)return M.join(' ');
+  var a=L.map(norm),words=[],fills=[];
+  M.forEach(function(w){var n=norm(w);if(FILLER_RE.test(n))fills.push({w:n,at:words.length});else if(n)words.push(n)});
+  if(!fills.length)return L.join(' ');
+  /* longest common subsequence of model words and live words gives the anchor points */
+  var n=words.length,m=a.length,T=[],i,j;
+  for(i=0;i<=n;i++)T.push(new Array(m+1).fill(0));
+  for(i=n-1;i>=0;i--)for(j=m-1;j>=0;j--)T[i][j]=words[i]===a[j]?T[i+1][j+1]+1:Math.max(T[i+1][j],T[i][j+1]);
+  var anchors=[[-1,-1]];
+  for(i=0,j=0;i<n&&j<m;){if(words[i]===a[j]){anchors.push([i,j]);i++;j++}else if(T[i+1][j]>=T[i][j+1])i++;else j++}
+  anchors.push([n,m]);
+  var add={},used={},k=0;
+  fills.forEach(function(f){
+    while(k<anchors.length-2&&anchors[k+1][0]<f.at)k++;
+    var p=anchors[k],q=anchors[k+1];
+    /* gap index: the um goes before live word number pos */
+    var pos=p[1]+1+Math.round((q[1]-p[1]-1)*(f.at-p[0]-1)/Math.max(1,q[0]-p[0]-1));
+    pos=Math.max(0,Math.min(m,pos));
+    /* if the live transcript already has an um right there, do not count it twice */
+    var near=[pos,pos-1,pos+1].filter(function(x){return x>=0&&x<m&&!used[x]&&FILLER_RE.test(a[x])})[0];
+    if(near!==undefined){used[near]=1;return}
+    (add[pos]=add[pos]||[]).push(f.w);
+  });
+  var out=[];
+  for(j=0;j<=m;j++){if(add[j])out=out.concat(add[j]);if(j<m)out.push(L[j])}
+  return out.join(' ');
+}
 function refineTake(kind,fallback,cb){
   var W=window.__whisper;
   if(!W||!W.enabled()||!window.__recReady){cb(fallback);return}
@@ -1957,14 +1991,14 @@ function refineTake(kind,fallback,cb){
     return W.run(r.blob,function(m){
       if(m.stage==='model')sub.textContent='Downloading Speech Model, '+m.pct+'%';
       else if(m.stage==='step')sub.textContent=m.n>1?'Transcribing '+m.i+' of '+m.n:'Listening for Ums';
-    }).then(function(t){clearTimeout(timer);fin(t&&t.trim()?t:null)});
+    }).then(function(t){clearTimeout(timer);fin(t&&t.trim()?mergeFillers(fallback,t):null)});
   }).catch(function(){clearTimeout(timer);fin(null)});
 }
 function finishRec(){
   var el=Math.round(Math.min(live.t,live.goal));
   stopLive(true);
   dictStop(function(){
-    var kw=KWSETS[live.kwI],useText=dictOn(),fb=live.dict?live.dict.final:'';
+    var kw=KWSETS[live.kwI],useText=dictOn(),fb=live.dict?(live.dict.final+' '+live.dict.partial).trim():'';
     function fin(txt){
       if(useText||txt!=null)saveFromText(txt!=null?txt:fb,el,kw);
       else saveFromSchedule(live.sched,el,kw);
