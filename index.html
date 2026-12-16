@@ -415,7 +415,7 @@ body{margin:0;background:var(--stage);background-image:var(--stage-img,none);bac
 .hweek .dl{color:var(--ink)}
 .hweek .dn{height:32px;font-size:var(--t-label);color:var(--muted)}
 .hweek .dn.past{color:var(--ink)}
-.hweek .dn b{display:grid;place-items:center;width:30px;height:30px;border-radius:50%}
+.hweek .dn b{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;box-sizing:border-box;padding-top:2px}
 .hweek .dn.today b{background:var(--ink);color:var(--bg)}
 .hweek .dd{height:10px;gap:0}
 .hweek .dd i{width:7px;height:7px;border-radius:50%}
@@ -2036,7 +2036,7 @@ function trendTxt(diff,thr,unit,good,key,base){
 }
 function trends(m,B){
   var t={};
-  if(B.pace!=null)t.pace=trendTxt(m.pace-B.pace,5,' wpm',Math.abs(m.pace-145)<Math.abs(B.pace-145),'pace');
+  if(B.pace!=null)t.pace=trendTxt(m.pace-B.pace,5,' wpm',Math.abs(m.pace-137.5)<Math.abs(B.pace-137.5),'pace');
   if(B.fp!=null)t.fl=trendTxt(m.fillers-B.fp*m.words/100,1,'',m.fillers-B.fp*m.words/100<0,'fl',B.fp*m.words/100);
   if(B.mp!=null&&m.mp!=null)t.pz=trendTxt(m.mid-B.mp*Math.max((m.words/Math.max(m.pace,1)),.5),1,'',m.mid-B.mp*Math.max((m.words/Math.max(m.pace,1)),.5)<0,'pz',B.mp*Math.max((m.words/Math.max(m.pace,1)),.5));
   if(B.cx!=null&&m.cxPct!=null)t.cx=trendTxt(m.cxPct-B.cx,1,'%',null,null,B.cx);
@@ -2064,8 +2064,8 @@ function coachLine(L,m,B){
   if(m.fp>3.5)O.push([m.fp,'try to *pause* instead of using filler words ('+m.fillers+'ct).']);
   if(m.fp>3.5&&top)O.push([m.fp-.5,'try *taking a breath* instead of saying “'+top+'”.']);
   if(m.pk&&m.mid>=3)O.push([m.mid,'try to *finish the thought* before pausing ('+m.mid+' long pauses mid-sentence).']);
-  if(m.pace>170||(B.pace!=null&&m.pace>B.pace*1.2))O.push([4,'try *slowing down* a little so ideas can land.']);
-  if(m.pace<90||(B.pace!=null&&m.pace<B.pace*.8))O.push([4,'try *picking up the pace* a touch.']);
+  if(m.pace>165||(B.pace!=null&&m.pace>B.pace*1.2))O.push([4,'try *slowing down* a little so ideas can land.']);
+  if(m.pace<110||(B.pace!=null&&m.pace<B.pace*.8))O.push([4,'try *picking up the pace* a touch.']);
   if(missed.length)O.push([2.5,'try to work in the word, *'+missed[0]+'*.']);
   if(m.asl!=null&&m.asl>22)O.push([3,'try to *be concise*.']);
   if(m.re!=null&&m.re<45)O.push([3,'try *simpler phrasing* so ideas land faster.']);
@@ -2366,9 +2366,9 @@ function openInsight(key){
     if(wk)tips.push('Weakest part: '+nm[wk.q]+' ('+clarityLabel(wk.a)+').');
   }else if(key==='refl'){
   }else if(key==='pace'){
-    var ok=ser.filter(function(x){return x.v>=130&&x.v<=160}).length;
-    tips.push(Math.round(ok/ser.length*100)+'% of the '+(monthly?'months':'takes')+' landed between 130 and 160.');
-    tips.push(av<120?'A bit slow. Try fewer long gaps.':av>165?'A bit fast. Pause after key points.':'Good pace.');
+    var ok=ser.filter(function(x){return x.v>=110&&x.v<=165}).length;
+    tips.push(Math.round(ok/ser.length*100)+'% of the '+(monthly?'months':'takes')+' landed between 110 and 165 wpm.');
+    tips.push(av<110?'A bit slow. Try fewer long gaps.':av>165?'A bit fast. Pause after key points.':'Good pace. Keep it in this range.');
   }else if(key==='fl'){
     var tot={};insSeries('fl',monthly?190:30).forEach(function(x){var f=viewLog(x.k).fl||{};Object.keys(f).forEach(function(w){tot[w]=(tot[w]||0)+f[w]})});
     var tw=Object.keys(tot).sort(function(a,b){return tot[b]-tot[a]})[0];
