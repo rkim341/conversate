@@ -415,7 +415,7 @@ body{margin:0;background:var(--stage);background-image:var(--stage-img,none);bac
 .hweek .dl{color:var(--ink)}
 .hweek .dn{height:32px;font-size:var(--t-label);color:var(--muted)}
 .hweek .dn.past{color:var(--ink)}
-.hweek .dn b{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;box-sizing:border-box;padding-top:2px}
+.hweek .dn b{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;box-sizing:border-box}
 .hweek .dn.today b{background:var(--ink);color:var(--bg)}
 .hweek .dd{height:10px;gap:0}
 .hweek .dd i{width:7px;height:7px;border-radius:50%}
@@ -581,7 +581,7 @@ body{margin:0;background:var(--stage);background-image:var(--stage-img,none);bac
 .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);row-gap:var(--s1)}
 .cdw{display:flex;align-items:center;justify-content:center;height:32px;font-size:var(--t-label);color:var(--ink)}
 .cday{display:flex;flex-direction:column;align-items:center;gap:var(--s1);border:0;background:none;padding:var(--s1) 0 var(--s2);color:var(--muted)}
-.cday b{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;font-size:var(--t-body);font-variant-numeric:tabular-nums}
+.cday b{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;box-sizing:border-box;font-size:var(--t-body);font-variant-numeric:tabular-nums}
 .cday.future{color:var(--soft)}
 .cday.today b{background:var(--ink);color:var(--bg)}
 .cday .dd{display:flex;align-items:center;justify-content:center;height:10px}
@@ -2828,4 +2828,35 @@ show('splash');
 
 <script>(function(){var st=window.navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);if(!st)return;var ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);if(!ios)return;document.documentElement.classList.add('ios-fit');function fit(){var sh=Math.max(screen.height,screen.width),h=innerHeight>innerWidth?Math.max(innerHeight,sh):innerHeight;document.documentElement.style.setProperty('--app-h',h+'px')}fit();addEventListener('resize',fit);addEventListener('orientationchange',function(){setTimeout(fit,250)})})();</script>
 <script>if('serviceWorker'in navigator&&location.protocol!=='file:')addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})</script>
+<script>
+/* Center day numbers optically inside their circles: measure each number's ink with canvas and offset it, so any number sits dead center. */
+(function(){
+  var cv=document.createElement('canvas').getContext('2d'),C={},q=0;
+  var B={};
+  /* where the baseline really sits in a box of this size and font (browsers round line metrics, so measure it) */
+  function base(cs,w,h){
+    var k=cs.font+'|'+w+'x'+h;if(B[k]!=null)return B[k];
+    var d=document.createElement('div');d.style.cssText='position:absolute;left:-9999px;top:0;visibility:hidden;display:grid;place-items:center;padding:0;width:'+w+'px;height:'+h+'px;font:'+cs.font+';line-height:'+cs.lineHeight;
+    d.innerHTML='<span>0<i style="display:inline-block;width:0;height:0;vertical-align:baseline"></i></span>';document.body.appendChild(d);
+    var r=d.getBoundingClientRect(),y=(d.querySelector('i').getBoundingClientRect().top-r.top)*(h/(r.height||h));document.body.removeChild(d);
+    return B[k]=y;
+  }
+  function fix(b){
+    var t=b.textContent,cs=getComputedStyle(b),w=parseFloat(cs.width)||b.offsetWidth,h=parseFloat(cs.height)||b.offsetHeight,k=cs.font+'|'+t+'|'+w+'x'+h,r=C[k];
+    if(!r){
+      var fs=parseFloat(cs.fontSize)||15,sc=fs/200;cv.font=cs.fontStyle+' '+cs.fontWeight+' 200px '+cs.fontFamily;
+      var m=cv.measureText(t),dx=(m.width/2-(m.actualBoundingBoxRight-m.actualBoundingBoxLeft)/2)*sc;
+      var inkMid=base(cs,w,h)-(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2*sc,dy=h/2-inkMid;
+      r=C[k]=[dx||0,dy||0];
+    }
+    var px=function(v){return v>0?(2*v).toFixed(2)+'px':'0px'};
+    b.style.paddingLeft=px(r[0]);b.style.paddingRight=px(-r[0]);b.style.paddingTop=px(r[1]);b.style.paddingBottom=px(-r[1]);b.setAttribute('data-cx',t);
+  }
+  function run(){q=0;document.querySelectorAll('.hweek .dn b,.cday b').forEach(function(b){if(b.getAttribute('data-cx')!==b.textContent)fix(b)})}
+  function later(){if(!q)q=requestAnimationFrame(run)}
+  new MutationObserver(later).observe(document.body,{childList:true,subtree:true,characterData:true});
+  run();
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){C={};B={};document.querySelectorAll('[data-cx]').forEach(function(b){b.removeAttribute('data-cx')});run()});
+})();
+</script>
 </body></html>
