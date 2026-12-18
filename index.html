@@ -1785,6 +1785,7 @@ function dictShow(){
 }
 function dictBegin(){
   live.dict={on:false,final:'',partial:'',cur:[]};
+  if(VOICE){$('#tk-word').textContent='…';$('#tk-prev').textContent='';$('#tk-word').className='tk-word';var tg=$('#tk-tag');tg.textContent='listening';tg.classList.remove('on')}
   if(!VOICE){if(DICT&&DICT.active&&DICT.active()){try{DICT.stop().catch(function(){})}catch(e){}}return}
   if(!DICT){toast('Speech to text is not available here, so sample text is shown');return}
   if(!DICT_HOOKED){
@@ -1879,8 +1880,8 @@ function tickUpdate(){
   $('#live-time').textContent=fmtT(Math.floor(t));syncTimer();
   vbUpdate(t);
   if(live.mode==='daily'||(live.mode==='comm'&&live.replyTo!=null)){var fb=$('#live-finish'),mn=live.mode==='daily'?30:10,lb=live.mode==='daily'?'Finish':'Send',left=Math.ceil(mn-t);fb.disabled=left>0;fb.textContent=left>0?lb+' in '+left+'s':lb;fb.parentNode.classList.toggle('wait',live.mode==='daily'&&left>0)}
-  if(moved&&!dictOn())drawToken();
-  if(!dictOn()&&t>live.end+.8&&live.idx===tk.length-1&&$('#tk-word').textContent!=='…')drawToken(true);
+  if(moved&&!dictOn()&&!VOICE)drawToken();
+  if(!dictOn()&&!VOICE&&t>live.end+.8&&live.idx===tk.length-1&&$('#tk-word').textContent!=='…')drawToken(true);
   if(!live.done&&live.t>=live.goal){live.done=true;if(live.mode==='daily')finishRec();else finishComm()}
 }
 function drawToken(silence){
@@ -2000,7 +2001,7 @@ function finishRec(){
   var el=Math.round(Math.min(live.t,live.goal));
   stopLive(true);
   dictStop(function(){
-    var kw=KWSETS[live.kwI],useText=dictOn(),fb=live.dict?(live.dict.final+' '+live.dict.partial).trim():'';
+    var kw=KWSETS[live.kwI],useText=dictOn()||VOICE,fb=live.dict?(live.dict.final+' '+live.dict.partial).trim():'';
     function fin(txt){
       if(useText||txt!=null)saveFromText(txt!=null?txt:fb,el,kw);
       else saveFromSchedule(live.sched,el,kw);
