@@ -1227,8 +1227,6 @@ button.mtr:active .sv{opacity:.5}
     <div class="seg" id="homeban"><button type="button" data-hb="0" class="sel">Auto</button><button type="button" data-hb="1">Record</button><button type="button" data-hb="2">Prompt</button><button type="button" data-hb="3">Reply</button><button type="button" data-hb="4">Done</button></div>
     <h2>Demo speed</h2>
     <div class="seg" id="speed"><button type="button" data-speed="1" class="sel">1x</button><button type="button" data-speed="3">3x</button><button type="button" data-speed="6">6x</button></div>
-    <h2>Speech</h2>
-    <div class="seg" id="speech"><button type="button" data-sp="voice" class="sel">My Voice</button><button type="button" data-sp="sample">Sample Text</button></div>
     <h2>Background</h2>
     <div class="bgs" id="bgs"><button type="button" class="bg-sw sel" data-bg="" aria-label="Default" title="Default"></button><button type="button" class="bg-sw" data-bg="#F6F6F6" style="--c:#F6F6F6" aria-label="F6F6F6" title="#F6F6F6"></button><button type="button" class="bg-sw" data-bg="#EAEAEA" style="--c:#EAEAEA" aria-label="EAEAEA" title="#EAEAEA"></button><button type="button" class="bg-sw bg-grad" data-bg="grad" aria-label="Gradient" title="Gradient"></button><label class="bg-sw bg-pick" title="Add color"><input type="color" id="bg-color" value="#e6e7e9" aria-label="Add background color"></label></div>
     <h2>Shadow</h2>
@@ -1786,14 +1784,14 @@ function dictShow(){
 function dictBegin(){
   live.dict={on:false,final:'',partial:'',cur:[]};
   if(!VOICE){if(DICT&&DICT.active&&DICT.active()){try{DICT.stop().catch(function(){})}catch(e){}}return}
-  if(!DICT){toast('Speech to text is not available here, so sample text is shown');return}
+  if(!DICT){toast('Speech to text is not available here, so your voice cannot be captured');return}
   if(!DICT_HOOKED){
     DICT_HOOKED=true;
     DICT.onState(function(e){if(!live.dict||!VOICE)return;if(e.state==='listening'){live.dict.on=true;$('#tk-word').textContent='…';$('#tk-prev').textContent=''}});
     DICT.onFinal(function(e){if(!VOICE||!live.dict||!live.dict.on)return;live.dict.final+=e.text;live.dict.partial='';dictShow()});
     DICT.onPartial(function(e){if(!VOICE||!live.dict||!live.dict.on)return;live.dict.partial=e.text;dictShow()});
   }
-  try{DICT.start().catch(function(e){if(live.dict)live.dict.on=false;if(e&&e.code&&e.code!=='stopped')toast('Speech to text off ('+e.code+'), showing sample words')})}catch(e){toast('Speech to text unavailable')}
+  try{DICT.start().catch(function(e){if(live.dict)live.dict.on=false;if(e&&e.code&&e.code!=='stopped')toast('Speech to text is off ('+e.code+'), so your voice cannot be captured')})}catch(e){toast('Speech to text unavailable')}
 }
 function dictStop(cb){
   if(DICT&&DICT.active&&DICT.active()){
@@ -2002,8 +2000,7 @@ function finishRec(){
   dictStop(function(){
     var kw=KWSETS[live.kwI],useText=dictOn(),fb=live.dict?(live.dict.final+' '+live.dict.partial).trim():'';
     function fin(txt){
-      if(useText||txt!=null)saveFromText(txt!=null?txt:fb,el,kw);
-      else saveFromSchedule(live.sched,el,kw);
+      saveFromText(txt!=null?txt:fb,el,kw);
       stack=['home','rec'];show('score');
     }
     if(useText)refineTake('day',fb,fin);else fin(null);
@@ -2849,9 +2846,9 @@ show('splash');
 
 
 (function(){
-  var sp=document.getElementById('speech');
+  var sp=document.getElementById('speech');if(sp){
   function setSp(v){if(window.__setVoice)window.__setVoice(v);sp.querySelectorAll('button').forEach(function(b){b.classList.toggle('sel',(b.getAttribute('data-sp')==='voice')===v)})}
-  sp.addEventListener('click',function(e){var b=e.target.closest('[data-sp]');if(b)setSp(b.getAttribute('data-sp')==='voice')});
+  sp.addEventListener('click',function(e){var b=e.target.closest('[data-sp]');if(b)setSp(b.getAttribute('data-sp')==='voice')});}
 })();
 
 /* phone shadow on/off, remembered on this device */
